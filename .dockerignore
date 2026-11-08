@@ -1,0 +1,22 @@
+node_modules
+.git
+.output
+.tanstack
+.wrangler
+.nitro
+.vinxi
+dist
+.claude
+.qodo
+.lovable
+.workspace
+*.log
+backend/test
+
+# Secrets and local data never go into an image.
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/data
+.env
+.env.*

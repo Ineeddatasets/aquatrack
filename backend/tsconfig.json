@@ -1,0 +1,32 @@
+{
+  // Typecheck-only config for the backend (`npm run typecheck:api`). The code runs
+  // directly on Node's built-in TypeScript type stripping, so it must stay
+  // erasable: `import type` for types, explicit `.ts` extensions, no enums.
+  "include": ["src/**/*.ts", "test/**/*.ts"],
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "exactOptionalPropertyTypes": true,
+    // The shared frontend types import "@/lib/..." without extensions, which strict
+    // Node ESM resolution rejects — so map those modules to their exact files.
+    "baseUrl": ".",
+    "paths": {
+      "@/lib/constants": ["../src/lib/constants.ts"],
+      "@/lib/roles": ["../src/lib/roles.ts"],
+      "@/*": ["../src/*"]
+    }
+  }
+}

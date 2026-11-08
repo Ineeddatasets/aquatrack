@@ -1,0 +1,44 @@
+# Render Blueprint for AquaTrack (Render > New > Blueprint > pick this repo).
+# One service runs both the web app and the API, at one address: https://<name>.onrender.com
+# The database is TiDB Cloud Serverless (MySQL-compatible); see backend/README.md, "Render + TiDB".
+services:
+  - type: web
+    name: aquatrack
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    # Free: sleeps after 15 minutes without visitors; the next visit wakes it in about a minute.
+    # Change to "starter" for an always-on server.
+    plan: free
+    # Next to TiDB's Singapore servers, and close to the Philippines.
+    region: singapore
+    # 200 only when the API and the database both answer.
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Render makes a long random secret once and keeps it; nobody has to handle it.
+      - key: JWT_SECRET
+        generateValue: true
+      # sync: false = Render asks for these when you create the Blueprint.
+      # From TiDB Cloud > your cluster > Connect, as mysql://USER:PASSWORD@HOST:4000/aquatrack
+      - key: DATABASE_URL
+        sync: false
+      # TiDB Cloud only accepts encrypted connections.
+      - key: DATABASE_SSL
+        value: "true"
+      # The station owner, created on the first start. Remove these two after you've signed in.
+      - key: OWNER_NAME
+        sync: false
+      - key: OWNER_EMAIL
+        sync: false
+      - key: OWNER_PASSWORD
+        sync: false
+      # Render sits behind a load balancer: lets rate limits see each visitor's real IP.
+      - key: TRUST_PROXY
+        value: "true"
+      - key: STATION_TIMEZONE
+        value: Asia/Manila
+      # Plenty for one station, and well within TiDB's free-tier connection limits.
+      - key: DB_POOL_SIZE
+        value: "5"
